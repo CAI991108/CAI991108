@@ -12,7 +12,8 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 
-In this repo the label lives in the `Status:` line at the top of each file under
-`.scratch/<feature>/issues/`.
+In this repo the label is a label on the GitHub issue itself (plus the
+`wayfinder:*` types on the map and its children). The tracker and its backend
+anchor are described in `issue-tracker.md`.
 
 Edit the right-hand column to match whatever vocabulary you actually use.

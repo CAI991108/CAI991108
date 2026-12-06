@@ -22,9 +22,10 @@ docs/private/certificates/...
 
 - `research/` —— 调研笔记（有引用来源，会提交）
 - `tools/` —— 校验脚本（`verify-readme.mjs` 跑静态清单，`cdp-viewport.mjs` 实测视口宽度）
-- `.scratch/profile-redesign/` —— 规格与实现票（本地，已 gitignore）
-- `docs/agents/` —— skills 配置：issue tracker、triage 标签、领域词表
+- `.scratch/` —— 本地草稿与预览工具链（已 gitignore，工单不在这里）
+- `docs/agents/` —— skills 配置：issue tracker、triage 标签、领域词表、deck 后端锚点
 - `AGENTS.md` —— agent 入口：硬约束、布局、验证、推送方式
 
-主页规格从 `research/profile-spec.md` 移到了 `.scratch/profile-redesign/spec.md`，
-遵循 `docs/agents/issue-tracker.md` 里约定的本地 tracker 布局。
+工单从 2026-12-06 起放在这个仓库的 GitHub Issues 里（`gh` 或 deck 工具读写，
+后端锚点在 `docs/agents/workspace.yaml`，细节见 `docs/agents/issue-tracker.md`）。
+注意仓库是公开的：**个人材料不要写进 issue**，只放 `docs/private/`。

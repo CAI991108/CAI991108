@@ -21,11 +21,14 @@ in sync between the two are listed in this repo's handoff §4b.
 
 ### Issue tracker
 
-Work tickets live as local markdown under `.scratch/profile-redesign/issues/`, one file per ticket, with `Blocked by:` lines declaring edges. See `docs/agents/issue-tracker.md`.
+Work tickets live as GitHub issues on `CAI991108/CAI991108`, via `gh` or the deck
+tools. The deck backend is anchored in `docs/agents/workspace.yaml`; that file
+beats prose when the two disagree. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Default five-role vocabulary, recorded in each ticket's `Status:` line. See `docs/agents/triage-labels.md`.
+Default five-role vocabulary, applied as issue labels (plus the `wayfinder:*`
+types for maps). See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
@@ -57,8 +60,8 @@ GitHub sanitises README HTML. These were verified against `html-pipeline`'s
 |---|---|
 | `README.md` | The profile itself. The only file most visitors see. |
 | `research/` | Cited research notes. Committed. |
-| `.scratch/` | Spec + tickets + preview harness. **Gitignored**, local only. |
-| `docs/agents/` | This setup: tracker, labels, domain vocabulary. |
+| `.scratch/` | Local drafts + preview harness. **Gitignored**, local only. |
+| `docs/agents/` | This setup: tracker, labels, domain vocabulary, the deck backend anchor (`workspace.yaml`). |
 | `docs/private/` | Personal material (resume). **Gitignored**. |
 | `assets/` | Optimised images referenced by the README. |
 | `tools/` | Verification scripts that need no local `.scratch/` harness. |
@@ -92,10 +95,13 @@ have it, and the live page is then the preview. `tools/cdp-viewport.mjs` still
 works, because it only needs the URL.
 
 ```powershell
-$env:GH_CONFIG_DIR = (Join-Path $PWD ".tmp\gh-config")
 pwsh -File .scratch/preview/build.ps1      # renders README.md to .scratch/preview/
 node .scratch/preview/serve.mjs            # http://127.0.0.1:8123/
 ```
+
+Do not set `GH_CONFIG_DIR` for it here: `gh` on this machine keeps its login in
+the keyring under the normal config path. (The old machine needed the override
+because `gh` could not write to AppData there.)
 
 The server does **not** survive a harness restart — rebuild, restart it, then open
 the URL in the sidebar. See `.scratch/profile-redesign/HANDOFF.md` §7.
@@ -112,21 +118,24 @@ before editing that file while it is open.
 
 ## Delivery
 
-Credentials cannot be supplied by a git credential helper in this environment —
-the helper's prompt script needs a signal pipe the sandbox denies, so `git push`
-fails with `failed to execute prompt script (exit code 66)`.
+Push works from this machine as-is: `gh` is logged in (`CAI991108`, keyring) and
+plain `git push origin main` succeeds through the credential helper. Do **not**
+set `GH_CONFIG_DIR` first — pointing it at an empty `.tmp/gh-config` makes `gh`
+report "not logged in" and the push fail. That variable is the old machine's
+workaround, kept below only for when the helper genuinely breaks.
 
-Working route (token never printed). `GH_CONFIG_DIR` is required because `gh`
-cannot write to AppData here:
+Token route, token never printed:
 
 ```powershell
-$env:GH_CONFIG_DIR = (Join-Path $PWD ".tmp\gh-config")
 $t = (gh auth token).Trim()
 $b64 = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$t"))
-git -c http.sslBackend=openssl -c http.extraHeader="Authorization: Basic $b64" push origin main
+git -c http.extraHeader="Authorization: Basic $b64" push origin main
 ```
 
-Also note: this machine's schannel TLS stack is broken, so `git` needs
-`http.sslBackend=openssl` (already set repo-locally) and plain
-`Invoke-WebRequest`/`curl.exe` fail on the public internet. Use
-`node -e "fetch(...)"` for HTTP; localhost requests are fine.
+The old machine also needed `-c http.sslBackend=openssl` because its schannel TLS
+stack was broken. This one does not: plain `git` over https works.
+
+Network note: DNS on this network path is poisoned for some hosts —
+`github-stats-extended.vercel.app` resolves into a Facebook range, so the six
+stats cards never load from this box even though the page is fine. Verify image
+hosts through GitHub's camo proxy or in CI, never from here.
