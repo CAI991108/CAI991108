@@ -21,6 +21,7 @@ docs/private/certificates/...
 ## 规划产物
 
 - `research/` —— 调研笔记（有引用来源，会提交）
+- `tools/` —— 校验脚本（`verify-readme.mjs` 跑静态清单，`cdp-viewport.mjs` 实测视口宽度）
 - `.scratch/profile-redesign/` —— 规格与实现票（本地，已 gitignore）
 - `docs/agents/` —— skills 配置：issue tracker、triage 标签、领域词表
 - `AGENTS.md` —— agent 入口：硬约束、布局、验证、推送方式

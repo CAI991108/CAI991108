@@ -8,11 +8,14 @@ published artefact, not a scratchpad.
 
 Read `.scratch/profile-redesign/HANDOFF.md` before touching anything: current
 commit, locked design decisions, open threads, and this machine's workarounds.
+It is gitignored, so a fresh clone has none of it — and neither have the harness
+files named further down. When it is missing, `docs/`, `research/` and
+`git log` are the state, and `tools/` is the verification.
 
 This workspace owns the profile repo only. The personal site is a separate repo
-with its own workspace (`C:\Users\zcai\Downloads\Project\CAI991108.github.io`,
-handoff in that folder's `HANDOFF.md`); the facts that must stay in sync between
-the two are listed in this repo's handoff §4b.
+with its own workspace, on the original author's machine at
+`C:\Users\zcai\Downloads\Project\CAI991108.github.io`; the facts that must stay
+in sync between the two are listed in this repo's handoff §4b.
 
 ## Agent skills
 
@@ -40,9 +43,12 @@ GitHub sanitises README HTML. These were verified against `html-pipeline`'s
 - GitHub's renderer appends `max-width: 100%` to every `<img>`, so a wide image
   shrinks to the container instead of overflowing.
 - Every `<img>` needs `alt`. Badges are `flat-square`, 20 px tall, coloured by
-  section (Mocha accents), at most 6 per row.
-- Image budget: ≤ 150 KB each, ≤ 400 KB total. Anything up to ~400 px wide reads
-  on a phone; wider must be pure decoration (the snake is the one exception).
+  section (Mocha accents), one stack group per `<p>` — 10–12 badges, which is
+  exactly one row on desktop and folds to 3–4 on a phone. Do not put two
+  sections in one `<p>`, and do not grow a group past 12: it would wrap.
+- Image budget: ≤ 150 KB each, ≤ 400 KB total. ~400 px wide is the ceiling for an
+  image that has to read on a phone (±10 % is fine — the certificates sit at
+  405–438 px); wider must be pure decoration (the snake is the one exception).
 - At least two `##` headings — that is what gives readers the Outline menu.
 
 ## Layout
@@ -55,33 +61,35 @@ GitHub sanitises README HTML. These were verified against `html-pipeline`'s
 | `docs/agents/` | This setup: tracker, labels, domain vocabulary. |
 | `docs/private/` | Personal material (resume). **Gitignored**. |
 | `assets/` | Optimised images referenced by the README. |
+| `tools/` | Verification scripts that need no local `.scratch/` harness. |
 
 ## Build and verification
 
-There is no build step. Verification is a checklist over the rendered artefact:
+There is no build step. Verification is a checklist over the rendered artefact,
+and the checklist is code, so it cannot drift from this prose:
 
 ```powershell
-# no inline style attributes survived  (badge URLs also contain "?style=" — match the attribute)
-Select-String -Path README.md -Pattern 'style\s*=\s*"' | Measure-Object
-
-# image weight budget
-git ls-files '*.png' '*.webp' '*.jpg' | ForEach-Object { Get-Item $_ } |
-  Measure-Object Length -Sum
-
-# outline headings
-Select-String -Path README.md -Pattern '^## ' | Measure-Object
-
-# 360 px viewport: a plain --window-size screenshot lies on Windows (the window is
-# clamped wider, then cropped). Drive CDP instead and read documentElement.scrollWidth.
-node .scratch/preview/cdp-360.mjs https://github.com/CAI991108 .tmp/check.png 360
+node tools/verify-readme.mjs        # static: sanitisation, alt, density, budget, outline
+node tools/cdp-viewport.mjs         # live: 360/390 px scrollWidth, broken images
 ```
 
+Both exit non-zero on failure. `verify-readme.mjs` is offline — third-party
+images it cannot fetch are covered by `.github/workflows/card-health.yml`, which
+runs on GitHub's network every Monday and opens an issue when a card dies.
+`cdp-viewport.mjs` drives a Chrome already listening on a debugging port; its
+header has the launch line. (A plain `--window-size` screenshot lies on Windows:
+the window is clamped wider, then cropped, so the capture looks fine while the
+page overflows.)
+
 Target: `style="` count 0, image total ≤ 400 KB, at least two `##` headings,
-`scrollWidth` ≤ viewport.
+no badge group over 12, `scrollWidth` ≤ viewport, no broken images.
 
 ## Preview
 
-GitHub renders the README, so previews must go through GitHub's own renderer:
+GitHub renders the README, so previews must go through GitHub's own renderer.
+The harness below lives in `.scratch/` and is gitignored: a fresh clone does not
+have it, and the live page is then the preview. `tools/cdp-viewport.mjs` still
+works, because it only needs the URL.
 
 ```powershell
 $env:GH_CONFIG_DIR = (Join-Path $PWD ".tmp\gh-config")
